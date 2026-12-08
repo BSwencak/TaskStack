@@ -10,7 +10,6 @@ public class CategoryCntl {
 
     public CategoryCntl() {
         categories = new HashMap<>();
-
         createTestCategories();
     }
 
@@ -21,6 +20,9 @@ public class CategoryCntl {
     public void setCategoryMap(HashMap<String, Category> serCategories){
         if (serCategories != null && !serCategories.isEmpty()){
             this.categories = serCategories;
+            if (!this.categories.containsKey("")){
+                addCategory(new Category(""));
+            }
         }
     }
 

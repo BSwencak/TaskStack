@@ -87,6 +87,8 @@ public class TaskController implements ActionListener {
         }
 
         if(obj == taskListUI.deleteButton){
+            taskListUI.helpDelete();
+
             int row = taskListUI.getSelectedRow();
             if(row >= 0){
                 taskList.getTaskList().remove(row);
@@ -116,6 +118,7 @@ public class TaskController implements ActionListener {
             }
 
             if(obj == taskUI.deleteButton){
+                taskUI.helpDelete();
                 if (creatingNewTask) {
                     return;
                 }
@@ -127,7 +130,7 @@ public class TaskController implements ActionListener {
             }
 
             if(obj == taskUI.addCategoryButton){
-                String newCategory = JOptionPane.showInputDialog(taskUI, "Enter new category name: ", JOptionPane.PLAIN_MESSAGE);
+                String newCategory = (String) JOptionPane.showInputDialog(taskUI, "Enter new category name: ", "New Category", JOptionPane.PLAIN_MESSAGE,null,null,"");
 
                 if (newCategory != null) {
                     newCategory = newCategory.trim();
@@ -143,8 +146,11 @@ public class TaskController implements ActionListener {
             }
 
             if(obj == taskUI.saveButton){
-
-                if(creatingNewTask){
+                String title = taskUI.getTaskTitle();
+                if(title == null || title.trim().isEmpty()){
+                    JOptionPane.showMessageDialog(taskUI, "Task MUST have a title to be saved.", "Missing Title", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }else if (creatingNewTask){
 
                     Task task = new Task();
 

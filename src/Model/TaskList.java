@@ -26,6 +26,7 @@ public class TaskList implements Serializable {
         this.categories = categories;
     }
 
+
     public TaskList(){
         if (taskList.size()==0){
             createTaskList();

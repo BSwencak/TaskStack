@@ -86,6 +86,11 @@ public class TaskUI extends JFrame {
         taskCategory.setSelectedItem(title);
     }
 
+    public void helpDelete(){
+        taskCategory.hidePopup();
+        taskPriority.hidePopup();
+    }
+
     public void parseTask() {
         taskTitle.setText(currentTask.getTitle());
         taskSubtitle.setText(currentTask.getSubtitle());

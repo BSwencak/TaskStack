@@ -27,14 +27,14 @@ public class Task implements Serializable {
         this.completed = false;
     }
     public Task() {
-        this("title", "subtitle", "description", "dueDate", "priority", "category", "notes", false);
-        this.title = "title";
-        this.subtitle = "subtitle";
-        this.description = "description";
-        this.dueDate = "dueDate";
-        this.priority = "priority";
-        this.category = "category";
-        this.notes = "notes";
+        this("", "", "", "", "", "", "", false);
+        this.title = "";
+        this.subtitle = "";
+        this.description = "";
+        this.dueDate = "";
+        this.priority = "";
+        this.category = "";
+        this.notes = "";
         this.completed = false;
     }
 

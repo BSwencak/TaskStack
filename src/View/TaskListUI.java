@@ -96,6 +96,12 @@ public class TaskListUI extends JFrame {
         priorityColumn.setCellEditor(new DefaultCellEditor(priorityDropdown));
     }
 
+    public void helpDelete(){
+        if (taskTable.isEditing()){
+            taskTable.getCellEditor().cancelCellEditing();
+        }
+    }
+
     public int getSelectedRow() {
 
         int selectedTableRow = taskTable.getSelectedRow();
