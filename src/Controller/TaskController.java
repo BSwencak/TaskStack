@@ -21,6 +21,7 @@ public class TaskController implements ActionListener {
     private CategoryCntl categoryCntl;
     private List<String> deletedCategories = new ArrayList<>();
     private HashMap<String, String> editingCategories = new HashMap<>();
+    private List<String> newCategories = new ArrayList<>();
 
 
     public TaskController() {
@@ -148,9 +149,9 @@ public class TaskController implements ActionListener {
             if(obj == taskUI.addCategoryButton){
                 String newCategory = (String) JOptionPane.showInputDialog(taskUI, "Enter new category name: ", "New Category", JOptionPane.PLAIN_MESSAGE,null,null,"");
 
-                if (newCategory != null && !newCategory.isEmpty()) {
+                if (newCategory != null && !newCategory.isEmpty() && !categoryCntl.getCategoryMap().containsKey(newCategory)) {
                     newCategory = newCategory.trim();
-                    categoryCntl.addCategory(new Category(newCategory));
+                    newCategories.add(newCategory);
                     taskUI.addAndSelectCategory(newCategory);
                 }
             }
@@ -171,7 +172,7 @@ public class TaskController implements ActionListener {
                 String selectedCategory = taskUI.getTaskCategory();
                 if (selectedCategory != null && !selectedCategory.isEmpty()) {
                     String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
-                    if (editCategory != null && !editCategory.equals(selectedCategory) && !editCategory.isEmpty()) {
+                    if (editCategory != null && !editCategory.equals(selectedCategory) && !editCategory.isEmpty()  && !categoryCntl.getCategoryMap().containsKey(editCategory)) {
                         editingCategories.put(selectedCategory, editCategory);
                         taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
                     }
@@ -228,7 +229,13 @@ public class TaskController implements ActionListener {
 
                 }
 
+                for (String newCategory : newCategories) {
+                    categoryCntl.addCategory(new Category(newCategory));
+                }
+
+
                 editingCategories.clear();
+                newCategories.clear();
                 deletedCategories.clear();
                 taskTableModel.fireTableDataChanged();
 
