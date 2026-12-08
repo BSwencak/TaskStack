@@ -3,6 +3,7 @@ package Controller;
 import Model.*;
 import View.*;
 
+import javax.swing.*;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -15,14 +16,19 @@ public class TaskController implements ActionListener {
     private boolean creatingNewTask;
     private PersistenceCntl persistenceCntl;
     private boolean showCompleted = true;
+    private CategoryCntl categoryCntl;
 
     public TaskController() {
         persistenceCntl = new PersistenceCntl();
-
+        this.categoryCntl = new CategoryCntl();
         taskList = persistenceCntl.readTaskList();
 
         if(taskList == null){
             taskList = new TaskList();
+        }
+
+        if (taskList.getCategories() != null && !taskList.getCategories().isEmpty()){
+            categoryCntl.setCategoryMap(taskList.getCategories());
         }
 
         taskTableModel = new TaskTableModel(taskList.getTaskList());
@@ -32,6 +38,10 @@ public class TaskController implements ActionListener {
         taskListUI.setVisible(true);
 
         addALButtons();
+    }
+
+    public CategoryCntl getCategoryCntl() {
+        return categoryCntl;
     }
 
     public void addALButtons() {
@@ -50,6 +60,7 @@ public class TaskController implements ActionListener {
     }
 
     public void saveData(){
+        taskList.setCategories(categoryCntl.getCategoryMap());
         persistenceCntl.writeTaskList(taskList);
     }
 
@@ -69,6 +80,7 @@ public class TaskController implements ActionListener {
             taskUI.backButton.addActionListener(this);
             taskUI.saveButton.addActionListener(this);
             taskUI.deleteButton.addActionListener(this);
+            taskUI.addCategoryButton.addActionListener(this);
             creatingNewTask = true;
             taskListUI.setVisible(false);
             taskUI.setVisible(true);
@@ -99,6 +111,7 @@ public class TaskController implements ActionListener {
         if(taskUI != null){
             if(obj == taskUI.backButton){
                 taskUI.dispose();
+                taskListUI.setupCategoryDropdown();
                 taskListUI.setVisible(true);
             }
 
@@ -111,6 +124,22 @@ public class TaskController implements ActionListener {
                 taskTableModel.fireTableDataChanged();
                 taskUI.dispose();
                 taskListUI.setVisible(true);
+            }
+
+            if(obj == taskUI.addCategoryButton){
+                String newCategory = JOptionPane.showInputDialog(taskUI, "Enter new category name: ", JOptionPane.PLAIN_MESSAGE);
+
+                if (newCategory != null) {
+                    newCategory = newCategory.trim();
+                    if(!newCategory.isEmpty()){
+                        if(categoryCntl.getCategory(newCategory) == null){
+                            categoryCntl.addCategory(new Category(newCategory));
+                            taskUI.addAndSelectCategory(newCategory);
+                        } else {
+                            taskUI.addAndSelectCategory(newCategory);
+                        }
+                    }
+                }
             }
 
             if(obj == taskUI.saveButton){
@@ -146,6 +175,7 @@ public class TaskController implements ActionListener {
                 taskTableModel.fireTableDataChanged();
 
                 taskUI.dispose();
+                taskListUI.setupCategoryDropdown();
                 taskListUI.setVisible(true);
             }
         }
@@ -165,6 +195,7 @@ public class TaskController implements ActionListener {
         taskUI.backButton.addActionListener(this);
         taskUI.saveButton.addActionListener(this);
         taskUI.deleteButton.addActionListener(this);
+        taskUI.addCategoryButton.addActionListener(this);
 
         taskListUI.setVisible(false);
         taskUI.setVisible(true);

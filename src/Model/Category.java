@@ -1,6 +1,8 @@
 package Model;
 
-public class Category {
+import java.io.Serializable;
+
+public class Category implements Serializable {
 
     //Attributes
     private String title;
@@ -12,6 +14,10 @@ public class Category {
         this.title = title;
         this.subtitle = subtitle;
         this.color = color;
+    }
+
+    public Category(String title){
+        this.title = title;
     }
 
     public Category() {

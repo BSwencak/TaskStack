@@ -2,10 +2,13 @@ package Model;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class TaskList implements Serializable {
+    private static final long serialVersionUID = 1L;
     private Task task;
     public ArrayList<Task> taskList = new ArrayList<>();
+    private HashMap<String, Category> categories = new HashMap<>();
 
     public ArrayList<Task> getTaskList() {
         return taskList;
@@ -13,6 +16,14 @@ public class TaskList implements Serializable {
 
     public void setTaskList(ArrayList<Task> taskList) {
         this.taskList = taskList;
+    }
+
+    public HashMap<String, Category> getCategories() {
+        return categories;
+    }
+
+    public void setCategories(HashMap<String, Category> categories) {
+        this.categories = categories;
     }
 
     public TaskList(){

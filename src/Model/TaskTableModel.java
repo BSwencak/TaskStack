@@ -51,11 +51,14 @@ public class TaskTableModel extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int row, int col) {
-        return col == 5;
+        return col == 4 || col == 5;
     }
 
     @Override
     public void setValueAt(Object value, int row, int col) {
+        if (col == 4) {
+            getVisibleTasks().get(row).setCategory(value.toString());
+        }
         if (col == 5) {
             getVisibleTasks().get(row).setCompleted((Boolean)value);
         }
