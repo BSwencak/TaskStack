@@ -148,16 +148,10 @@ public class TaskController implements ActionListener {
             if(obj == taskUI.addCategoryButton){
                 String newCategory = (String) JOptionPane.showInputDialog(taskUI, "Enter new category name: ", "New Category", JOptionPane.PLAIN_MESSAGE,null,null,"");
 
-                if (newCategory != null) {
+                if (newCategory != null && !newCategory.equals("")) {
                     newCategory = newCategory.trim();
-                    if(!newCategory.isEmpty()){
-                        if(categoryCntl.getCategory(newCategory) == null){
-                            categoryCntl.addCategory(new Category(newCategory));
-                            taskUI.addAndSelectCategory(newCategory);
-                        } else {
-                            taskUI.addAndSelectCategory(newCategory);
-                        }
-                    }
+                    categoryCntl.addCategory(new Category(newCategory));
+                    taskUI.addAndSelectCategory(newCategory);
                 }
             }
 
