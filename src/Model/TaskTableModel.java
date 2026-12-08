@@ -7,16 +7,24 @@ public class TaskTableModel extends AbstractTableModel {
     private String[] columnNames = {"Title", "Subtitle", "Due Date", "Priority", "Category","Completion"};
     private ArrayList<Task> taskList;
     private boolean showCompleted = true;
+    private String selectedCategory = "All";
 
     public void setShowCompleted(boolean showCompleted) {
         this.showCompleted = showCompleted;
+    }
+
+    public void setSelectedCategory(String category) {
+        this.selectedCategory = (category != null) ? category : "All";
     }
 
     private ArrayList<Task> getVisibleTasks() {
         ArrayList<Task> visibleTasks = new ArrayList<>();
 
         for (Task task : taskList) {
-            if(showCompleted||!task.isCompleted()){
+            boolean matchesCompleted = showCompleted || !task.isCompleted();
+            boolean matchesCategory = selectedCategory.equals("All") || (task.getCategory() != null && task.getCategory().equals(selectedCategory));
+
+            if(matchesCompleted && matchesCategory){
                 visibleTasks.add(task);
             }
         }

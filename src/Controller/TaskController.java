@@ -49,6 +49,7 @@ public class TaskController implements ActionListener {
         taskListUI.exitButton.addActionListener(this);
         taskListUI.deleteButton.addActionListener(this);
         taskListUI.showCompletedButton.addActionListener(this);
+        taskListUI.categoryFilterBox.addActionListener(this);
     }
 
     public ArrayList<Task> getTaskList(){
@@ -110,10 +111,18 @@ public class TaskController implements ActionListener {
 
         }
 
+        if (obj == taskListUI.categoryFilterBox){
+            taskListUI.helpDelete();
+            String chosenCategory = (String) taskListUI.categoryFilterBox.getSelectedItem();
+            taskTableModel.setSelectedCategory(chosenCategory);
+            taskTableModel.fireTableDataChanged();
+        }
+
         if(taskUI != null){
             if(obj == taskUI.backButton){
                 taskUI.dispose();
                 taskListUI.setupCategoryDropdown();
+                taskListUI.refreshCategoryFilter();
                 taskListUI.setVisible(true);
             }
 
@@ -182,6 +191,7 @@ public class TaskController implements ActionListener {
 
                 taskUI.dispose();
                 taskListUI.setupCategoryDropdown();
+                taskListUI.refreshCategoryFilter();
                 taskListUI.setVisible(true);
             }
         }
