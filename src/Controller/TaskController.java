@@ -7,6 +7,7 @@ import javax.swing.*;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
+import java.util.List;
 
 public class TaskController implements ActionListener {
     private TaskList taskList;
@@ -17,6 +18,8 @@ public class TaskController implements ActionListener {
     private PersistenceCntl persistenceCntl;
     private boolean showCompleted = true;
     private CategoryCntl categoryCntl;
+    private List<String> deletedCategories = new ArrayList<>();
+
 
     public TaskController() {
         persistenceCntl = new PersistenceCntl();
@@ -82,6 +85,8 @@ public class TaskController implements ActionListener {
             taskUI.saveButton.addActionListener(this);
             taskUI.deleteButton.addActionListener(this);
             taskUI.addCategoryButton.addActionListener(this);
+            taskUI.deleteCategoryButton.setVisible(false);
+            taskUI.editCategoryButton.setVisible(false);
             creatingNewTask = true;
             taskListUI.setVisible(false);
             taskUI.setVisible(true);
@@ -154,6 +159,18 @@ public class TaskController implements ActionListener {
                 }
             }
 
+            if (obj == taskUI.deleteCategoryButton){
+                String selectedCategory = taskUI.getTaskCategory();
+                deletedCategories.add(selectedCategory);
+                if (selectedCategory != null && !selectedCategory.isEmpty()) {
+                    int confirm = JOptionPane.showConfirmDialog(taskUI, "Delete category \""+ selectedCategory+"\"?", "Delete Category", JOptionPane.YES_NO_OPTION);
+                    if (confirm ==  JOptionPane.YES_OPTION) {
+                        taskUI.removeCategoryFromDropdown(selectedCategory);
+                        deletedCategories.add(selectedCategory);
+                    }
+                }
+            }
+
             if(obj == taskUI.saveButton){
                 String title = taskUI.getTaskTitle();
                 if(title == null || title.trim().isEmpty()){
@@ -186,7 +203,10 @@ public class TaskController implements ActionListener {
                     task.setCategory(taskUI.getTaskCategory());
                     task.setCompleted(taskUI.isCompleted());
                 }
-
+                for (String category : deletedCategories) {
+                    categoryCntl.removeCategory(category);
+                }
+                deletedCategories.clear();
                 taskTableModel.fireTableDataChanged();
 
                 taskUI.dispose();
@@ -211,6 +231,7 @@ public class TaskController implements ActionListener {
         taskUI.backButton.addActionListener(this);
         taskUI.saveButton.addActionListener(this);
         taskUI.deleteButton.addActionListener(this);
+        taskUI.deleteCategoryButton.addActionListener(this);
         taskUI.addCategoryButton.addActionListener(this);
 
         taskListUI.setVisible(false);

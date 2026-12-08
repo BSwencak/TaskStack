@@ -75,6 +75,11 @@ public class TaskUI extends JFrame {
         }
     }
 
+    public void removeCategoryFromDropdown(String title) {
+        taskCategory.removeItem(title);
+        taskCategory.setSelectedItem("");
+    }
+
     private void populatePriorityDropdown() {
         taskPriority.removeAllItems();
         taskPriority.addItem("");
@@ -201,7 +206,7 @@ public class TaskUI extends JFrame {
         addCategoryButton.setText("+");
         taskPanel.add(addCategoryButton, new com.intellij.uiDesigner.core.GridConstraints(5, 2, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_CENTER, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_SHRINK | com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         deleteCategoryButton = new JButton();
-        deleteCategoryButton.setText("Del");
+        deleteCategoryButton.setText("Delete");
         taskPanel.add(deleteCategoryButton, new com.intellij.uiDesigner.core.GridConstraints(5, 3, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_CENTER, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_SHRINK | com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_CAN_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         editCategoryButton = new JButton();
         editCategoryButton.setText("Edit");

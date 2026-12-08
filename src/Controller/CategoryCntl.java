@@ -47,8 +47,8 @@ public class CategoryCntl {
         return categories.values();
     }
 
-    public void updateCategory() {
-        //not sure yet
+    public void updateCategory(String title, Category newCategory) {
+        categories.replace(title, newCategory);
     }
 
 }
