@@ -37,6 +37,7 @@ public class TaskListUI extends JFrame {
         taskTable.getColumnModel().getColumn(1).setPreferredWidth(50);
 
         setupCategoryDropdown();
+        setupPriorityDropdown();
 
         exitButton = new JButton("Exit");
         showDetailsButton = new JButton("Show Details");
@@ -85,6 +86,14 @@ public class TaskListUI extends JFrame {
 
         TableColumn categoryColumn = taskTable.getColumnModel().getColumn(4);
         categoryColumn.setCellEditor(new DefaultCellEditor(categoryDropdown));
+    }
+
+    public void setupPriorityDropdown() {
+        String[] priorities = new String[]{"High", "Medium", "Low", ""};
+        JComboBox<String> priorityDropdown = new JComboBox<>(priorities);
+
+        TableColumn priorityColumn = taskTable.getColumnModel().getColumn(3);
+        priorityColumn.setCellEditor(new DefaultCellEditor(priorityDropdown));
     }
 
     public int getSelectedRow() {

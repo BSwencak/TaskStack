@@ -20,7 +20,7 @@ public class TaskUI extends JFrame {
     private JComboBox<String> taskCategory;
     private JTextField taskTitle;
     private JTextField taskSubtitle;
-    private JTextField taskPriority;
+    private JComboBox<String> taskPriority;
     private JTextField taskDueDate;
     public JButton deleteButton;
     public JButton backButton;
@@ -41,6 +41,7 @@ public class TaskUI extends JFrame {
         setContentPane(taskPanel);
         setTitle("Task Stack");
         populateCategoryDropdown();
+        populatePriorityDropdown();
         pack();
         setLocationRelativeTo(null);
 
@@ -57,6 +58,7 @@ public class TaskUI extends JFrame {
         this.setContentPane(taskPanel);
         this.setTitle("Task Stack");
         populateCategoryDropdown();
+        populatePriorityDropdown();
         this.setSize(600, 400);
         this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         this.setLocationRelativeTo(null);
@@ -71,6 +73,14 @@ public class TaskUI extends JFrame {
         }
     }
 
+    private void populatePriorityDropdown() {
+        taskPriority.removeAllItems();
+        taskPriority.addItem("");
+        taskPriority.addItem("High");
+        taskPriority.addItem("Medium");
+        taskPriority.addItem("Low");
+    }
+
     public void addAndSelectCategory(String title) {
         taskCategory.addItem(title);
         taskCategory.setSelectedItem(title);
@@ -80,7 +90,8 @@ public class TaskUI extends JFrame {
         taskTitle.setText(currentTask.getTitle());
         taskSubtitle.setText(currentTask.getSubtitle());
         taskDueDate.setText(currentTask.getDueDate());
-        taskPriority.setText(currentTask.getPriority());
+        String priority = currentTask.getPriority();
+        taskPriority.setSelectedItem(priority != null ? priority : "");
         taskCategory.setSelectedItem(currentTask.getCategory());
         completeBox.setSelected(currentTask.isCompleted());
     }
@@ -98,7 +109,8 @@ public class TaskUI extends JFrame {
     }
 
     public String getTaskPriority() {
-        return taskPriority.getText();
+        Object selected = taskPriority.getSelectedItem();
+        return (selected != null) ? selected.toString() : "";
     }
 
     public String getTaskCategory() {
@@ -153,7 +165,7 @@ public class TaskUI extends JFrame {
         taskPanel.add(label4, new com.intellij.uiDesigner.core.GridConstraints(3, 0, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_NONE, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         taskDueDate = new JTextField();
         taskPanel.add(taskDueDate, new com.intellij.uiDesigner.core.GridConstraints(3, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
-        taskPriority = new JTextField();
+        taskPriority = new JComboBox<>();
         taskPanel.add(taskPriority, new com.intellij.uiDesigner.core.GridConstraints(4, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
         final JLabel label5 = new JLabel();
         label5.setText("Category:");
