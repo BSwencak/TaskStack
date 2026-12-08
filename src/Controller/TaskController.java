@@ -148,7 +148,7 @@ public class TaskController implements ActionListener {
             if(obj == taskUI.addCategoryButton){
                 String newCategory = (String) JOptionPane.showInputDialog(taskUI, "Enter new category name: ", "New Category", JOptionPane.PLAIN_MESSAGE,null,null,"");
 
-                if (newCategory != null && !newCategory.equals("")) {
+                if (newCategory != null && !newCategory.isEmpty()) {
                     newCategory = newCategory.trim();
                     categoryCntl.addCategory(new Category(newCategory));
                     taskUI.addAndSelectCategory(newCategory);
@@ -157,8 +157,8 @@ public class TaskController implements ActionListener {
 
             if (obj == taskUI.deleteCategoryButton){
                 String selectedCategory = taskUI.getTaskCategory();
-                deletedCategories.add(selectedCategory);
                 if (selectedCategory != null && !selectedCategory.isEmpty()) {
+                    deletedCategories.add(selectedCategory);
                     int confirm = JOptionPane.showConfirmDialog(taskUI, "Delete category \""+ selectedCategory+"\"?", "Delete Category", JOptionPane.YES_NO_OPTION);
                     if (confirm ==  JOptionPane.YES_OPTION) {
                         taskUI.removeCategoryFromDropdown(selectedCategory);
@@ -169,11 +169,14 @@ public class TaskController implements ActionListener {
 
             if (obj == taskUI.editCategoryButton){
                 String selectedCategory = taskUI.getTaskCategory();
-                String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
-                if (editCategory != null && !editCategory.equals(selectedCategory)) {
-                    editingCategories.put(selectedCategory, editCategory);
-                    taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
+                if (selectedCategory != null && !selectedCategory.isEmpty()) {
+                    String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
+                    if (editCategory != null && !editCategory.equals(selectedCategory) && !editCategory.isEmpty()) {
+                        editingCategories.put(selectedCategory, editCategory);
+                        taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
+                    }
                 }
+
             }
 
             if(obj == taskUI.saveButton){
