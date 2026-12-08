@@ -19,11 +19,12 @@ public class PersistenceCntl {
 
             ois.close();
 
+            return taskList;
+
         } catch (Exception e) {
             e.printStackTrace();
+            return new TaskList();
         }
-
-        return taskList;
     }
 
     public void writeTaskList(TaskList taskList) {
