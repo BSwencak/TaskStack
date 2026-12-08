@@ -171,6 +171,18 @@ public class TaskController implements ActionListener {
                 }
             }
 
+            if (obj == taskUI.editCategoryButton){
+                String selectedCategory = taskUI.getTaskCategory();
+                String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
+                taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
+                for (Task task : taskList.getTaskList()) {
+                    if (task.getCategory().equals(selectedCategory)) {
+                        task.setCategory(editCategory);
+                    }
+                }
+                categoryCntl.updateCategory(selectedCategory, editCategory);
+            }
+
             if(obj == taskUI.saveButton){
                 String title = taskUI.getTaskTitle();
                 if(title == null || title.trim().isEmpty()){
@@ -232,6 +244,7 @@ public class TaskController implements ActionListener {
         taskUI.saveButton.addActionListener(this);
         taskUI.deleteButton.addActionListener(this);
         taskUI.deleteCategoryButton.addActionListener(this);
+        taskUI.editCategoryButton.addActionListener(this);
         taskUI.addCategoryButton.addActionListener(this);
 
         taskListUI.setVisible(false);

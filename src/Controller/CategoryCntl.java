@@ -11,6 +11,9 @@ public class CategoryCntl {
     public CategoryCntl() {
         categories = new HashMap<>();
         createTestCategories();
+        if (!this.categories.containsKey("")){
+            addCategory(new Category(""));
+        }
     }
 
     public HashMap<String, Category> getCategoryMap(){
@@ -20,9 +23,6 @@ public class CategoryCntl {
     public void setCategoryMap(HashMap<String, Category> serCategories){
         if (serCategories != null && !serCategories.isEmpty()){
             this.categories = serCategories;
-            if (!this.categories.containsKey("")){
-                addCategory(new Category(""));
-            }
         }
     }
 
@@ -47,8 +47,9 @@ public class CategoryCntl {
         return categories.values();
     }
 
-    public void updateCategory(String title, Category newCategory) {
-        categories.replace(title, newCategory);
+    public void updateCategory(String oldTitle, String newTitle) {
+        removeCategory(oldTitle);
+        addCategory(new Category(newTitle));
     }
 
 }

@@ -80,6 +80,12 @@ public class TaskUI extends JFrame {
         taskCategory.setSelectedItem("");
     }
 
+    public void editCategoryFromDropdown(String oldTitle, String newTitle) {
+        taskCategory.removeItem(oldTitle);
+        taskCategory.addItem(newTitle);
+        taskCategory.setSelectedItem(newTitle);
+    }
+
     private void populatePriorityDropdown() {
         taskPriority.removeAllItems();
         taskPriority.addItem("");

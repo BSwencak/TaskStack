@@ -98,10 +98,8 @@ public class TaskListUI extends JFrame {
         categoryFilterBox.removeAllItems();
         categoryFilterBox.addItem("All");
 
-        for (Category cat : taskController.getCategoryCntl().getCategories()) {
-            if (!cat.getTitle().isEmpty()) {
-                categoryFilterBox.addItem(cat.getTitle());
-            }
+        for (Category category : taskController.getCategoryCntl().getCategories()) {
+            categoryFilterBox.addItem(category.getTitle());
         }
 
         if (currentSelecton != null) {

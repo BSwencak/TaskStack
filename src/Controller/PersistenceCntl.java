@@ -23,7 +23,6 @@ public class PersistenceCntl {
             return taskList;
 
         } catch (Exception e) {
-            e.printStackTrace();
             return new TaskList();
         }
     }
