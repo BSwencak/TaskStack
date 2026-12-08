@@ -8,6 +8,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
 
 public class TaskController implements ActionListener {
     private TaskList taskList;
@@ -19,6 +20,7 @@ public class TaskController implements ActionListener {
     private boolean showCompleted = true;
     private CategoryCntl categoryCntl;
     private List<String> deletedCategories = new ArrayList<>();
+    private HashMap<String, String> editingCategories = new HashMap<>();
 
 
     public TaskController() {
@@ -174,13 +176,10 @@ public class TaskController implements ActionListener {
             if (obj == taskUI.editCategoryButton){
                 String selectedCategory = taskUI.getTaskCategory();
                 String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
-                taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
-                for (Task task : taskList.getTaskList()) {
-                    if (task.getCategory().equals(selectedCategory)) {
-                        task.setCategory(editCategory);
-                    }
+                if (editCategory != null && !editCategory.equals(selectedCategory)) {
+                    editingCategories.put(selectedCategory, editCategory);
+                    taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
                 }
-                categoryCntl.updateCategory(selectedCategory, editCategory);
             }
 
             if(obj == taskUI.saveButton){
@@ -218,6 +217,21 @@ public class TaskController implements ActionListener {
                 for (String category : deletedCategories) {
                     categoryCntl.removeCategory(category);
                 }
+
+                for (HashMap.Entry<String,String> entry : editingCategories.entrySet()) {
+                    String selectedCategory =  entry.getKey();
+                    String editCategory = entry.getValue();
+
+                    for (Task task : taskList.getTaskList()) {
+                        if (task.getCategory().equals(selectedCategory)) {
+                            task.setCategory(editCategory);
+                        }
+                    }
+                    categoryCntl.updateCategory(selectedCategory, editCategory);
+
+                }
+
+                editingCategories.clear();
                 deletedCategories.clear();
                 taskTableModel.fireTableDataChanged();
 
