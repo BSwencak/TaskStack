@@ -5,6 +5,7 @@ import Model.Category;
 import Controller.CategoryCntl;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -28,7 +29,7 @@ public class TaskListUI extends JFrame {
 
     public TaskListUI(TaskController taskController) {
         this.taskController = taskController;
-        this.categoryCntl = new CategoryCntl();
+        this.categoryCntl = taskController.getCategoryCntl();
     }
 
     public void initComponents() {
@@ -36,6 +37,17 @@ public class TaskListUI extends JFrame {
         buttonPanel = new JPanel(new GridLayout(1, 4));
 
         taskTable = new JTable(taskController.getTaskTableModel());
+        taskTable.getColumnModel().getColumn(4).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                           boolean hasFocus, int row, int column) {
+                super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                Color color = CategoryRenderer.colorFor(categoryCntl, value);
+                setBackground(isSelected ? color.darker() : color);
+                setForeground(CategoryRenderer.textColorFor(color));
+                return this;
+            }
+        });
         taskTable.getColumnModel().getColumn(0).setPreferredWidth(100);
         taskTable.getColumnModel().getColumn(1).setPreferredWidth(50);
 
@@ -70,6 +82,7 @@ public class TaskListUI extends JFrame {
         filterPanel.add(new JLabel("Filter by Category:"));
 
         categoryFilterBox = new JComboBox<>();
+        categoryFilterBox.setRenderer(new CategoryRenderer(categoryCntl));
         refreshCategoryFilter();
         filterPanel.add(categoryFilterBox);
         this.getContentPane().add(filterPanel, BorderLayout.NORTH);
@@ -118,9 +131,21 @@ public class TaskListUI extends JFrame {
     public void setupCategoryDropdown() {
         JComboBox<String> categoryDropdown = new JComboBox<>();
 
-        for (Category cat : taskController.getCategoryCntl().getCategories()) {
+        java.util.List<Category> cats = new java.util.ArrayList<>(taskController.getCategoryCntl().getCategories());
+        cats.sort(java.util.Comparator.comparing(Category::getTitle)); // blank first
+        for (Category cat : cats) {
             categoryDropdown.addItem(cat.getTitle());
         }
+
+        categoryDropdown.setRenderer(new CategoryRenderer(taskController.getCategoryCntl()));
+
+        Runnable updateBox = () -> {
+            Color c = CategoryRenderer.colorFor(taskController.getCategoryCntl(), categoryDropdown.getSelectedItem());
+            categoryDropdown.setBackground(c);
+            categoryDropdown.setForeground(CategoryRenderer.textColorFor(c));
+        };
+        categoryDropdown.addActionListener(e -> updateBox.run());
+        updateBox.run();
 
         TableColumn categoryColumn = taskTable.getColumnModel().getColumn(4);
         categoryColumn.setCellEditor(new DefaultCellEditor(categoryDropdown));
