@@ -1,6 +1,7 @@
 package Controller;
 import Model.Category;
 
+import java.awt.*;
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -12,7 +13,7 @@ public class CategoryCntl {
         categories = new HashMap<>();
         createTestCategories();
         if (!this.categories.containsKey("")){
-            addCategory(new Category(""));
+            addCategory(new Category("", Color.WHITE));
         }
     }
 
@@ -24,11 +25,14 @@ public class CategoryCntl {
         if (serCategories != null && !serCategories.isEmpty()){
             this.categories = serCategories;
         }
+        if(!this .categories.containsKey("")){
+            addCategory(new Category("", Color.WHITE));
+        }
     }
 
     private void createTestCategories() {
-        addCategory(new Category("Math"));
-        addCategory(new Category("Science"));
+        addCategory(new Category("Math", Color.BLUE));
+        addCategory(new Category("Science", Color.GREEN));
     }
 
     public void addCategory(Category category) {
@@ -47,9 +51,9 @@ public class CategoryCntl {
         return categories.values();
     }
 
-    public void updateCategory(String oldTitle, String newTitle) {
+    public void updateCategory(String oldTitle, String newTitle, Color newColor) {
         removeCategory(oldTitle);
-        addCategory(new Category(newTitle));
+        addCategory(new Category(newTitle,newColor));
     }
 
 }

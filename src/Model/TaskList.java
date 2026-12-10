@@ -35,7 +35,7 @@ public class TaskList implements Serializable {
 
     public void createTaskList(){
         for (int i=1; i<=5; i++){
-            task = new Task("Practice Problems "+i, " Subtitle", "Description", "11/02/2026", "High"," Math","Notes",false);
+            task = new Task("Practice Problems "+i, " Subtitle", "Description", "11/02/2026", "High","Math","Notes",false);
             taskList.add(task);
         }
         for (int i=1; i<=5; i++){

@@ -5,15 +5,18 @@ import Model.Category;
 import Model.Task;
 import Controller.CategoryCntl;
 
+import java.util.*;
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.text.StyleContext;
 import java.awt.*;
-import java.util.Locale;
+import java.util.List;
+
 
 public class TaskUI extends JFrame {
     private final TaskController taskController;
     private final CategoryCntl categoryCntl;
+    private final Map<String, Color> categoryColors = new HashMap<>();
     private int currentSelectedRow;
     private Task currentTask;
     private JPanel taskPanel;
@@ -37,7 +40,6 @@ public class TaskUI extends JFrame {
         taskController = newTaskController;
         categoryCntl = newTaskController.getCategoryCntl();
         currentSelectedRow = selectedRow;
-
         currentTask = taskController.getTask(selectedRow);
 
         setContentPane(taskPanel);
@@ -70,20 +72,67 @@ public class TaskUI extends JFrame {
 
     private void populateCategoryDropdown() {
         taskCategory.removeAllItems();
-        for (Category cat : categoryCntl.getCategories()) {
-            taskCategory.addItem(cat.getTitle());
+        categoryColors.clear();
+        List<Category> categories = new ArrayList<>(categoryCntl.getCategories());
+        categories.sort(Comparator.comparing(Category::getTitle));
+        for (Category category : categories) {
+            taskCategory.addItem(category.getTitle());
+            categoryColors.put(category.getTitle(), category.getColor());
         }
+        setupCategoryRenderer();
+    }
+
+    private void setupCategoryRenderer() {
+        taskCategory.setEditable(false);
+        taskCategory.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                Color color = categoryColors.getOrDefault(value, Color.WHITE);
+                setOpaque(true);
+                setBackground(isSelected && index >= 0 ? color.darker() : color);
+                setForeground(textColorFor(color));
+                return this;
+            }
+            @Override
+            public Dimension getPreferredSize() {
+                Dimension dimension = super.getPreferredSize();
+                dimension.height = Math.max(dimension.height, getFontMetrics(getFont()).getHeight()+2);
+                return dimension;
+            }
+        });
+        taskCategory.addActionListener(e -> updateCategoryBoxColor());
+        updateCategoryBoxColor();
+    }
+
+    private Color textColorFor(Color color) {
+        double lum = (0.299 * color.getRed() + 0.587 * color.getGreen() + 0.114 * color.getBlue()) / 255;
+        return lum > 0.5 ? Color.BLACK : Color.WHITE;
+    }
+
+    private void updateCategoryBoxColor() {
+        Color color = categoryColors.getOrDefault(getTaskCategory(), Color.WHITE);
+        taskCategory.setBackground(color);
+        taskCategory.setForeground(textColorFor(color));
+    }
+
+    public void changeCategoryDropdownColor(Color color) {
+        taskCategory.setBackground(color);
     }
 
     public void removeCategoryFromDropdown(String title) {
         taskCategory.removeItem(title);
+        categoryColors.remove(title);
         taskCategory.setSelectedItem("");
     }
 
-    public void editCategoryFromDropdown(String oldTitle, String newTitle) {
+    public void editCategoryFromDropdown(String oldTitle, String newTitle, Color newColor) {
         taskCategory.removeItem(oldTitle);
+        categoryColors.remove(oldTitle);
+        categoryColors.put(newTitle, newColor);
         taskCategory.addItem(newTitle);
         taskCategory.setSelectedItem(newTitle);
+        taskCategory.repaint();
     }
 
     private void populatePriorityDropdown() {
@@ -94,7 +143,8 @@ public class TaskUI extends JFrame {
         taskPriority.addItem("Low");
     }
 
-    public void addAndSelectCategory(String title) {
+    public void addAndSelectCategory(String title, Color color) {
+        categoryColors.put(title, color);
         taskCategory.addItem(title);
         taskCategory.setSelectedItem(title);
     }
@@ -134,6 +184,10 @@ public class TaskUI extends JFrame {
     public String getTaskCategory() {
         Object selected = taskCategory.getSelectedItem();
         return (selected != null) ? selected.toString() : "";
+    }
+
+    public Color getTaskColor() {
+        return categoryColors.getOrDefault(getTaskCategory(), Color.WHITE);
     }
 
     public int getCurrentSelectedRow() {
@@ -189,6 +243,9 @@ public class TaskUI extends JFrame {
         label5.setText("Category:");
         taskPanel.add(label5, new com.intellij.uiDesigner.core.GridConstraints(5, 0, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_NONE, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
         taskCategory = new JComboBox();
+        taskCategory.setBackground(new Color(-14276565));
+        taskCategory.setEditable(true);
+        taskCategory.setForeground(new Color(-3025959));
         taskPanel.add(taskCategory, new com.intellij.uiDesigner.core.GridConstraints(5, 1, 1, 1, com.intellij.uiDesigner.core.GridConstraints.ANCHOR_WEST, com.intellij.uiDesigner.core.GridConstraints.FILL_HORIZONTAL, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_WANT_GROW, com.intellij.uiDesigner.core.GridConstraints.SIZEPOLICY_FIXED, null, new Dimension(150, -1), null, 0, false));
         backButton = new JButton();
         backButton.setText("Back");

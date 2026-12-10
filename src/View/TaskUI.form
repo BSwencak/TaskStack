@@ -89,7 +89,11 @@
             <preferred-size width="150" height="-1"/>
           </grid>
         </constraints>
-        <properties/>
+        <properties>
+          <background color="-14276565"/>
+          <editable value="true"/>
+          <foreground color="-3025959"/>
+        </properties>
       </component>
       <component id="482d9" class="javax.swing.JButton" binding="backButton" default-binding="true">
         <constraints>

@@ -4,11 +4,13 @@ import Model.*;
 import View.*;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
+
 
 public class TaskController implements ActionListener {
     private TaskList taskList;
@@ -21,7 +23,8 @@ public class TaskController implements ActionListener {
     private CategoryCntl categoryCntl;
     private List<String> deletedCategories = new ArrayList<>();
     private HashMap<String, String> editingCategories = new HashMap<>();
-    private List<String> newCategories = new ArrayList<>();
+    private HashMap<String, Color> editingCategoriesColor = new HashMap<>();
+    private HashMap<String, Color> newCategories = new HashMap<>();
 
 
     public TaskController() {
@@ -48,6 +51,13 @@ public class TaskController implements ActionListener {
 
     public CategoryCntl getCategoryCntl() {
         return categoryCntl;
+    }
+
+    private void clearStagedCategories(){
+        newCategories.clear();
+        deletedCategories.clear();
+        editingCategories.clear();
+        editingCategoriesColor.clear();
     }
 
     public void addALButtons() {
@@ -148,33 +158,55 @@ public class TaskController implements ActionListener {
 
             if(obj == taskUI.addCategoryButton){
                 String newCategory = (String) JOptionPane.showInputDialog(taskUI, "Enter new category name: ", "New Category", JOptionPane.PLAIN_MESSAGE,null,null,"");
+                Color newColor  = JColorChooser.showDialog(taskUI, "Choose category color: ", Color.WHITE);
 
                 if (newCategory != null && !newCategory.isEmpty() && !categoryCntl.getCategoryMap().containsKey(newCategory)) {
                     newCategory = newCategory.trim();
-                    newCategories.add(newCategory);
-                    taskUI.addAndSelectCategory(newCategory);
+                    if (newColor == null){
+                        newColor = Color.WHITE;
+                    }
+                    newCategories.put(newCategory, newColor);
+                    taskUI.addAndSelectCategory(newCategory, newColor);
                 }
             }
 
             if (obj == taskUI.deleteCategoryButton){
                 String selectedCategory = taskUI.getTaskCategory();
                 if (selectedCategory != null && !selectedCategory.isEmpty()) {
-                    deletedCategories.add(selectedCategory);
                     int confirm = JOptionPane.showConfirmDialog(taskUI, "Delete category \""+ selectedCategory+"\"?", "Delete Category", JOptionPane.YES_NO_OPTION);
                     if (confirm ==  JOptionPane.YES_OPTION) {
                         taskUI.removeCategoryFromDropdown(selectedCategory);
-                        deletedCategories.add(selectedCategory);
+                        if (newCategories.remove(selectedCategory) == null) {
+                            deletedCategories.add(selectedCategory);
+                        }
+
                     }
                 }
             }
 
             if (obj == taskUI.editCategoryButton){
                 String selectedCategory = taskUI.getTaskCategory();
+                Color selCatColor = taskUI.getTaskColor();
                 if (selectedCategory != null && !selectedCategory.isEmpty()) {
                     String editCategory = (String) JOptionPane.showInputDialog(taskUI, "Edit category name: ", "Edit Category", JOptionPane.PLAIN_MESSAGE,null,null,selectedCategory);
-                    if (editCategory != null && !editCategory.equals(selectedCategory) && !editCategory.isEmpty()  && !categoryCntl.getCategoryMap().containsKey(editCategory)) {
+
+                    if (editCategory != null && !editCategory.trim().isEmpty()) {
+                        editCategory = editCategory.trim();
+                        boolean nameChanged = !editCategory.equals(selectedCategory);
+
+                        if (nameChanged && categoryCntl.getCategoryMap().containsKey(editCategory)) {
+                            JOptionPane.showMessageDialog(taskUI, "That category name already exists.", "Duplicate Category", JOptionPane.WARNING_MESSAGE);
+                            return;
+                        }
+
+                        Color editColor = JColorChooser.showDialog(taskUI, "Choose category color: ", selCatColor);
+                        if (editColor == null) {
+                            editColor = selCatColor;
+                        }
+
                         editingCategories.put(selectedCategory, editCategory);
-                        taskUI.editCategoryFromDropdown(selectedCategory, editCategory);
+                        editingCategoriesColor.put(editCategory, editColor);
+                        taskUI.editCategoryFromDropdown(selectedCategory, editCategory, editColor);
                     }
                 }
 
@@ -219,24 +251,25 @@ public class TaskController implements ActionListener {
                 for (HashMap.Entry<String,String> entry : editingCategories.entrySet()) {
                     String selectedCategory =  entry.getKey();
                     String editCategory = entry.getValue();
+                    Color editColor = editingCategoriesColor.get(editCategory);
 
                     for (Task task : taskList.getTaskList()) {
-                        if (task.getCategory().equals(selectedCategory)) {
+                        if (selectedCategory.equals(task.getCategory())) {
                             task.setCategory(editCategory);
                         }
                     }
-                    categoryCntl.updateCategory(selectedCategory, editCategory);
+                    categoryCntl.updateCategory(selectedCategory, editCategory, editColor);
 
                 }
 
-                for (String newCategory : newCategories) {
-                    categoryCntl.addCategory(new Category(newCategory));
+                for (HashMap.Entry<String, Color> entry : newCategories.entrySet()) {
+                    String newCategory = entry.getKey();
+                    Color newColor = entry.getValue();
+                    categoryCntl.addCategory(new Category(newCategory,newColor));
                 }
 
+                clearStagedCategories();
 
-                editingCategories.clear();
-                newCategories.clear();
-                deletedCategories.clear();
                 taskTableModel.fireTableDataChanged();
 
                 taskUI.dispose();
