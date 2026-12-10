@@ -5,6 +5,8 @@ import Model.Category;
 import Model.Task;
 import Controller.CategoryCntl;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.*;
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
@@ -48,6 +50,13 @@ public class TaskUI extends JFrame {
         populatePriorityDropdown();
         pack();
         setLocationRelativeTo(null);
+        this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e){
+                backButton.doClick();
+            }
+        });
 
         parseTask();
     }
@@ -64,7 +73,13 @@ public class TaskUI extends JFrame {
         populateCategoryDropdown();
         populatePriorityDropdown();
         this.setSize(600, 400);
-        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e){
+                backButton.doClick();
+            }
+        });
         this.setLocationRelativeTo(null);
 
         parseTask();
